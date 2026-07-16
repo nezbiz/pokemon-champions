@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Builder – Pokémon Champions</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="pokemon-list.js" defer></script>
+  <script src="ability-translations.js" defer></script>
+  <script src="move-translations.js" defer></script>
+  <script src="builder.js" defer></script>
+
+  <style>
+    /* ============================================================
+       BUILDER — STYLES SPÉCIFIQUES À CETTE PAGE
+       ============================================================ */
+
+    /* Slot sélectionné (en cours d'édition) */
+    .team-slot.filled {
+      cursor: pointer;
+    }
+    .team-slot.filled:hover {
+      border-color: #457b9d;
+      background: #1a2a40;
+    }
+    .slot-selected {
+      border: 2px solid #e63946 !important;
+      box-shadow: 0 0 12px rgba(230, 57, 70, 0.45);
+    }
+
+    /* Mini-résumé du build dans le slot */
+    .slot-build-summary {
+      font-size: 10px;
+      color: #888;
+      text-align: center;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+    .slot-build-summary .built {
+      color: #7ddb7d;
+    }
+
+    /* ============================================================
+       BUILDER PANEL
+       ============================================================ */
+    #builder-panel {
+      margin: 20px auto;
+      max-width: 1100px;
+      padding: 0 20px;
+    }
+
+    .builder-container {
+      background: #16213e;
+      border-radius: 12px;
+      border: 1px solid #0f3460;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    /* En-tête du panel */
+    .builder-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #e63946, #457b9d);
+      padding: 14px 20px;
+    }
+    .builder-header h2 {
+      margin: 0;
+      color: #fff;
+      font-size: 17px;
+    }
+    #builder-close-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    #builder-close-btn:hover { background: rgba(255,255,255,0.35); }
+
+    /* Ligne infos Pokémon + Options */
+    .builder-info-row {
+      display: flex;
+      gap: 24px;
+      padding: 20px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #0f3460;
+      align-items: flex-start;
+    }
+
+    .builder-pokemon-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 200px;
+    }
+    #builder-sprite {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .builder-pokemon-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .builder-pokemon-types {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    #builder-base-stats {
+      font-size: 11px;
+      color: #aaa;
+    }
+    #builder-base-stats span {
+      margin-right: 6px;
+    }
+
+    /* Options (talent, objet, nature) */
+    .builder-options {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 260px;
+    }
+    .builder-option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .builder-option-row label {
+      min-width: 68px;
+      color: #aaa;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .builder-option-row select,
+    .builder-option-row input[type="text"] {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid #2a3a5e;
+      background: #0f1e3a;
+      color: #eee;
+      font-size: 13px;
+    }
+    .builder-option-row select:focus,
+    .builder-option-row input:focus {
+      outline: 1px solid #e63946;
+    }
+    .nature-plus  { color: #7ddb7d; font-weight: bold; }
+    .nature-minus { color: #e66; font-weight: bold; }
+
+    /* Sections Attaques / EVs */
+    .builder-section {
+      padding: 16px 20px;
+      border-bottom: 1px solid #0f3460;
+    }
+    .builder-section:last-child {
+      border-bottom: none;
+    }
+    .builder-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .builder-section-title h3 {
+      margin: 0;
+      color: #fff;
+      font-size: 15px;
+    }
+    .builder-section-title .section-badge {
+      font-size: 11px;
+      color: #aaa;
+      background: #0f1e3a;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* Grille des 4 attaques — colonne unique (layout côte à côte avec EVs) */
+    .builder-moves-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .builder-move-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Section Attaques + EVs côte à côte */
+    .builder-moves-ev-section {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .builder-moves-column {
+      flex: 0 0 260px;
+      min-width: 0;
+    }
+    .builder-ev-column {
+      flex: 1;
+      min-width: 0;
+    }
+    .builder-move-slot label {
+      font-size: 12px;
+      color: #888;
+    }
+    .builder-move-slot select {
+      padding: 7px 8px;
+      border-radius: 7px;
+      border: 1px solid #2a3a5e;
+      background: #0f1e3a;
+      color: #eee;
+      font-size: 13px;
+      width: 100%;
+      cursor: pointer;
+    }
+    .builder-move-slot select:focus {
+      outline: 1px solid #e63946;
+    }
+
+    /* Badge de type DANS le champ (avant la liste) */
+    .move-select-wrapper {
+      display: flex;
+      align-items: center;
+      border: 1px solid #2a3a5e;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #0f1e3a;
+    }
+    .move-select-wrapper:focus-within {
+      outline: 1px solid #e63946;
+    }
+    /* Select sans bordure propre : le wrapper sert de conteneur */
+    .builder-move-slot select {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 0;
+      border: none;
+      background: #0f1e3a;   /* fond sombre maintenu pour la liste déroulante */
+      color: #eee;
+      font-size: 13px;
+      width: 100%;
+      cursor: pointer;
+      outline: none;
+    }
+    .move-type-tag {
+      flex-shrink: 0;
+      font-size: 10px !important;
+      padding: 2px 7px !important;
+      white-space: nowrap;
+      visibility: hidden;
+    }
+    .move-type-tag.visible {
+      visibility: visible;
+    }
+
+    /* EV Distribution */
+    .ev-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    #ev-total {
+      font-weight: bold;
+      color: #f5c518;
+    }
+    #ev-total.ev-over { color: #e63946; }
+    .ev-reset-btn {
+      background: #2a3a5e;
+      border: none;
+      color: #aaa;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.2s;
+    }
+    .ev-reset-btn:hover { background: #e63946; color: #fff; }
+
+    .builder-ev-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    /* EV Distribution — grille 5 colonnes */
+    .ev-row {
+      display: grid;
+      grid-template-columns: 60px 30px 1fr 58px 54px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .ev-label {
+      font-size: 13px;
+      color: #ccc;
+      font-weight: bold;
+      text-align: right;
+    }
+    .ev-base-stat {
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+    }
+    /* Conteneur curseur avec piste colorée à gauche */
+    .ev-slider-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 20px;
+    }
+    .ev-slider-track-bg {
+      position: absolute;
+      left: 0; right: 0;
+      height: 6px;
+      border-radius: 3px;
+      background: #1a2a45;
+      pointer-events: none;
+    }
+    .ev-slider-track-fill {
+      position: absolute;
+      left: 0;
+      height: 6px;
+      border-radius: 3px;
+      background: #457b9d;
+      pointer-events: none;
+      transition: width 0.06s ease, background-color 0.2s;
+    }
+    /* Curseur EV — transparent pour laisser voir la piste */
+    .ev-slider {
+      position: relative;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+      z-index: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 20px;
+      margin: 0;
+    }
+    .ev-slider::-webkit-slider-runnable-track {
+      background: transparent;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .ev-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      margin-top: -5px;
+      border: 2px solid #457b9d;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      transition: border-color 0.2s;
+    }
+    .ev-slider:hover::-webkit-slider-thumb { background: #e0f0ff; }
+    .ev-slider::-moz-range-track {
+      background: transparent;
+      height: 6px;
+      border-radius: 3px;
+    }
+    .ev-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #457b9d;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    .ev-input {
+      width: 100%;
+      padding: 4px 4px;
+      border-radius: 6px;
+      border: 1px solid #2a3a5e;
+      background: #0f1e3a;
+      color: #eee;
+      font-size: 13px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .ev-input:focus { outline: 1px solid #e63946; }
+    /* Stat calculée affichée à droite */
+    .ev-calc-stat {
+      font-size: 13px;
+      color: #eee;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* Radar chart */
+    #builder-radar-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+    #builder-radar {
+      border-radius: 10px;
+      background: rgba(10, 18, 42, 0.7);
+    }
+    .radar-label {
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    /* Hint de chargement dans le panel */
+    .builder-loading {
+      color: #aaa;
+      font-size: 13px;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>🏆 Pokémon Champions - (By Nezzz)</h1>
+  </header>
+
+  <nav class="site-nav">
+    <a href="index.html">📋 Pokédex</a>
+    <a href="builder.html" class="active">🔧 Builder</a>
+    <a href="team.html">👥 Mon Équipe</a>
+    <a href="coverage.html">⚔️ Couverture</a>
+    <a href="damage-calc.html">💥 Calculateur</a>
+  </nav>
+
+  <!-- Zone de recherche rapide -->
+  <div id="team-search-zone">
+    <div class="filters">
+      <input
+        type="text"
+        id="team-search"
+        placeholder="🔍 Rechercher un Pokémon à ajouter..."
+        autocomplete="off"
+      />
+    </div>
+    <div id="team-suggestions"></div>
+  </div>
+
+  <div id="team-counter">0 / 6 Pokémon dans l'équipe</div>
+  <div id="team-message" class="team-message"></div>
+
+  <!-- 6 Slots de l'équipe -->
+  <div id="team-slots">
+    <div class="team-slot empty" id="slot-0"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-1"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-2"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-3"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-4"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-5"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+  </div>
+
+  <!-- ============================================================
+       BUILDER PANEL — Visible quand un slot rempli est cliqué
+       ============================================================ -->
+  <section id="builder-panel" class="hidden">
+    <div class="builder-container">
+
+      <!-- En-tête -->
+      <div class="builder-header">
+        <h2 id="builder-title">🔧 Configuration</h2>
+        <button id="builder-close-btn" type="button">✕ Fermer</button>
+      </div>
+
+      <!-- Infos Pokémon + Talent / Objet / Nature -->
+      <div class="builder-info-row">
+        <div class="builder-pokemon-info">
+          <img id="builder-sprite" src="" alt="" />
+          <div>
+            <div id="builder-name" class="builder-pokemon-name"></div>
+            <div id="builder-types" class="builder-pokemon-types"></div>
+            <div id="builder-base-stats"></div>
+          </div>
+        </div>
+
+        <div class="builder-options">
+          <div class="builder-option-row">
+            <label>Talent</label>
+            <select id="builder-ability">
+              <option value="">— Aucun —</option>
+            </select>
+          </div>
+          <div class="builder-option-row">
+            <label>Objet</label>
+            <select id="builder-item"></select>
+          </div>
+          <div class="builder-option-row">
+            <label>Nature</label>
+            <select id="builder-nature">
+              <option value="">— Indifférent —</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Graphique radar des stats -->
+        <div id="builder-radar-container">
+          <canvas id="builder-radar" width="240" height="240"></canvas>
+          <div class="radar-label">Stats niveau 50 · 31 IV</div>
+        </div>
+      </div>
+      <!-- Attaques (gauche) + EVs (droite) côte à côte -->
+      <div class="builder-section builder-moves-ev-section">
+
+        <!-- ── Gauche : 4 attaques empilées ── -->
+        <div class="builder-moves-column">
+          <div class="builder-section-title" style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <h3 style="margin:0;">⚔️ Attaques</h3>
+            <button class="ev-reset-btn" id="moves-reset-btn" type="button">Réinitialiser</button>
+          </div>
+          <div class="builder-moves-grid" id="builder-moves-grid">
+            <p class="builder-loading">⏳ Sélectionnez un Pokémon pour charger ses attaques...</p>
+          </div>
+        </div>
+
+        <!-- ── Droite : Répartition EV ── -->
+        <div class="builder-ev-column">
+          <div class="builder-section-title" style="margin-bottom:12px;">
+            <div class="ev-header">
+              <h3>📊 Répartition EV</h3>
+              <span class="section-badge"><span id="ev-total">0</span> / 508</span>
+              <button class="ev-reset-btn" id="ev-reset-btn" type="button">Réinitialiser</button>
+            </div>
+          </div>
+          <div class="builder-ev-grid" id="builder-ev-grid">
+            <!-- Rempli dynamiquement -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       RECHERCHE AVANCÉE (identique à team.html)
+       ============================================================ -->
+  <section id="advanced-search-zone" class="hidden">
+    <div class="advanced-search-container">
+      <h2>Recherche détaillée d'un Pokémon</h2>
+
+      <div class="filter-top-row">
+        <div class="filter-group stats-group">
+          <h3>Bases stats</h3>
+          <div class="stat-filter-row">
+            <label>PV</label>
+            <select id="filter-op-hp"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-hp" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Att</label>
+            <select id="filter-op-atk"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-atk" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Def</label>
+            <select id="filter-op-def"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-def" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Att Spé</label>
+            <select id="filter-op-spatk"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-spatk" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Def Spé</label>
+            <select id="filter-op-spdef"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-spdef" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Vit</label>
+            <select id="filter-op-vit"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-vit" placeholder="0">
+          </div>
+        </div>
+
+        <div class="filter-group identity-group">
+          <div class="field-row">
+            <label for="filter-type1">Type 1</label>
+            <select id="filter-type1"><option value="">Tous</option></select>
+          </div>
+          <div class="field-row">
+            <label for="filter-type2">Type 2</label>
+            <select id="filter-type2"><option value="">Tous</option></select>
+          </div>
+          <!-- Filtre par attaque (au-dessus du talent) -->
+          <div class="field-row">
+            <label for="filter-move">Attaque</label>
+            <select id="filter-move"><option value="">Toutes</option></select>
+          </div>
+          <div class="field-row">
+            <label for="filter-talent">Talent</label>
+            <select id="filter-talent" disabled><option value="">Tous</option></select>
+          </div>
+          <!-- Filtre Méga -->
+          <div class="field-row" style="margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;">
+              <input type="checkbox" id="filter-mega-only" style="width:16px;height:16px;cursor:pointer;flex-shrink:0;">
+              Méga uniquement
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bottom-row">
+        <h3>Filtre de résistances/faiblesses</h3>
+        <div class="type-relations-grid" id="advanced-type-filters"></div>
+      </div>
+
+      <div class="search-actions-container" style="background-color: #222; padding: 15px; text-align: center; display: flex; justify-content: center; gap: 20px; border-radius: 4px; margin-top: 20px;">
+        <button id="btn-search-advanced" type="button" style="background-color: #4CAF50; border: none; color: white; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 16px; border-radius: 4px;">
+          Rechercher 🔍
+        </button>
+        <button id="btn-clear-advanced" type="button" style="background-color: #607D8B; border: none; color: white; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 16px; border-radius: 4px;">
+          Réinitialiser Filtres 🔄
+        </button>
+        <button id="btn-reset-advanced" type="button" style="background-color: #f44336; border: none; color: white; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 16px; border-radius: 4px;">
+          Masquer ✘
+        </button>
+      </div>
+  </section>
+
+  <!-- Ancre pour le scroll automatique vers les résultats -->
+  <div id="results-anchor"></div>
+  <div id="advanced-results-container" class="hidden" style="margin: 20px auto; max-width: 1200px; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+    <h3 style="color: #fff; border-bottom: 2px solid #ff4a4a; padding-bottom: 8px; margin-bottom: 15px;">🔍 Résultats de la recherche</h3>
+    <div id="advanced-results-grid" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;"></div>
+  </div>
+
+</body>
+</html>

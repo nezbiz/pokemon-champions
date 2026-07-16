@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pokédex – Pokémon Champions</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="pokemon-list.js" defer></script>
+  <script src="index.js" defer></script>
+</head>
+<body>
+
+  <header>
+    <h1>🏆 Pokémon Champions - (By Nezzz)</h1>
+    <div class="site-meta">
+      <img
+        src="https://visitor-badge.laobi.icu/badge?page_id=nezbiz.pokemon-champions&left_color=%23555555&right_color=%230f3460&left_text=Visites"
+        alt="Compteur de visites"
+        class="site-meta-badge"
+      />
+      <a
+        href="https://github.com/nezbiz/pokemon-champions"
+        target="_blank"
+        rel="noopener"
+        class="site-meta-gh"
+        onclick="(new Image()).src='https://visitor-badge.laobi.icu/badge?page_id=nezbiz.pokemon-champions.github'"
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="vertical-align:middle"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code source
+      </a>
+    </div>
+  </header>
+
+  <style>
+    .site-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 4px 0 6px;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .site-meta:hover { opacity: 1; }
+    .site-meta-badge { height: 16px; display: block; }
+    .site-meta-gh {
+      color: #7a90b0;
+      text-decoration: none;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s;
+    }
+    .site-meta-gh:hover { color: #dde; }
+  </style>
+
+  <nav class="site-nav">
+    <a href="index.html" class="active">📋 Pokédex</a>
+    <a href="builder.html">🔧 Builder</a>
+    <a href="team.html">👥 Mon Équipe</a>
+    <a href="coverage.html">⚔️ Couverture</a>
+    <a href="damage-calc.html">💥 Calculateur</a>
+  </nav>
+
+  <div id="loading">
+    &#9203; Chargement des Pokémon en cours...
+    <div id="progress-bar-container">
+      <div id="progress-bar"></div>
+    </div>
+    <div id="progress-text" style="font-size:13px; color:#aaa; margin-top:6px;"></div>
+  </div>
+
+  <div id="main-content" style="display:none;">
+
+    <div id="team-counter" style="margin-top: 10px; font-weight: bold; margin-bottom: 10px;">0 / 6 Pokémon dans l'équipe</div>
+    
+    <div id="team-message" class="team-message"></div>
+
+    <div id="team-slots" style="margin-bottom: 25px;">
+      <div id="slot-0" class="team-slot empty"><span class="slot-placeholder">Slot Vide</span></div>
+      <div id="slot-1" class="team-slot empty"><span class="slot-placeholder">Slot Vide</span></div>
+      <div id="slot-2" class="team-slot empty"><span class="slot-placeholder">Slot Vide</span></div>
+      <div id="slot-3" class="team-slot empty"><span class="slot-placeholder">Slot Vide</span></div>
+      <div id="slot-4" class="team-slot empty"><span class="slot-placeholder">Slot Vide</span></div>
+      <div id="slot-5" class="team-slot empty"><span class="slot-placeholder">Slot Vide</span></div>
+    </div>
+	
+    <div class="filters">
+      <input type="text" id="search" placeholder="&#128269; Rechercher un Pokémon..." oninput="filterTable()" />
+      <select id="filter-type" onchange="filterTable()">
+        <option value="">Tous les types</option>
+      </select>
+      <select id="filter-forme" onchange="filterTable()">
+        <option value="">Toutes les formes</option>
+        <option value="base">Formes de base uniquement</option>
+        <option value="mega">Méga-évolutions</option>
+        <option value="regional">Formes régionales</option>
+        <option value="special">Formes spéciales</option>
+      </select>
+    </div>
+
+    <div id="counter"></div>
+
+    <div class="table-container">
+      <table id="pokemon-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th></th>
+            <th>Sprite</th>
+            <th>Nom</th>
+            <th>Types</th>
+            <th class="sortable" onclick="sortTable(5)"  data-col="5">PV &#8597;</th>
+            <th class="sortable" onclick="sortTable(6)"  data-col="6">Att &#8597;</th>
+            <th class="sortable" onclick="sortTable(7)"  data-col="7">Déf &#8597;</th>
+            <th class="sortable" onclick="sortTable(8)"  data-col="8">Att Spé &#8597;</th>
+            <th class="sortable" onclick="sortTable(9)"  data-col="9">Déf Spé &#8597;</th>
+            <th class="sortable" onclick="sortTable(10)" data-col="10">Vit &#8597;</th>
+            <th class="sortable" onclick="sortTable(11)" data-col="11">Total &#8597;</th>
+          </tr>
+        </thead>
+        <tbody id="pokemon-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</body>
+</html>

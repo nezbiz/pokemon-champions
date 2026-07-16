@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Couverture – Pokémon Champions</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="pokemon-list.js" defer></script>
+  <script src="ability-translations.js" defer></script>
+  <script src="coverage.js" defer></script>
+</head>
+
+<body>
+
+  <header>
+    <h1>🏆 Pokémon Champions - (By Nezzz)</h1>
+  </header>
+
+  <nav class="site-nav">
+    <a href="index.html">📋 Pokédex</a>
+    <a href="builder.html">🔧 Builder</a>
+    <a href="team.html">👥 Mon Équipe</a>
+    <a href="coverage.html" class="active">⚔️ Couverture</a>
+    <a href="damage-calc.html">💥 Calculateur</a>
+  </nav>
+
+  <div id="team-search-zone">
+    <div class="filters">
+      <input
+        type="text"
+        id="team-search"
+        placeholder="🔍 Rechercher un Pokémon à ajouter..."
+        autocomplete="off"
+      />
+    </div>
+    <div id="team-suggestions"></div>
+  </div>
+
+  <div id="team-counter">0 / 6 Pokémon dans l'équipe</div>
+  <div id="team-message" class="team-message"></div>
+
+  <div id="team-slots">
+    <div class="team-slot empty" id="slot-0"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-1"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-2"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-3"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-4"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+    <div class="team-slot empty" id="slot-5"><span class="slot-placeholder">Ajouter<br>un Pokémon</span></div>
+  </div>
+
+  <section id="advanced-search-zone" class="hidden">
+    <div class="advanced-search-container">
+      <h2>Recherche avancée d'un Pokémon</h2>
+      
+      <div class="filter-top-row">
+        <div class="filter-group stats-group">
+          <h3>Bases stats</h3>
+          <div class="stat-filter-row">
+            <label>PV</label>
+            <select id="filter-op-hp"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-hp" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Att</label>
+            <select id="filter-op-atk"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-atk" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Def</label>
+            <select id="filter-op-def"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-def" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Att Spé</label>
+            <select id="filter-op-spatk"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-spatk" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Def Spé</label>
+            <select id="filter-op-spdef"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-spdef" placeholder="0">
+          </div>
+          <div class="stat-filter-row">
+            <label>Vit</label>
+            <select id="filter-op-vit"><option value=">">&gt;</option><option value="<">&lt;</option><option value="=">=</option></select>
+            <input type="number" id="filter-val-vit" placeholder="0">
+          </div>
+        </div>
+
+        <div class="filter-group identity-group">
+          <div class="field-row">
+            <label for="filter-type1">Type 1</label>
+            <select id="filter-type1">
+              <option value="">Tous</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="filter-type2">Type 2</label>
+            <select id="filter-type2">
+              <option value="">Tous</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="filter-talent">Talent</label>
+            <select id="filter-talent" disabled>
+              <option value="">Tous</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bottom-row">
+        <h3>Filtre de résistances/faiblesses</h3>
+        <div class="type-relations-grid" id="advanced-type-filters"></div>
+      </div>
+
+      <div class="search-actions-container" style="background-color: #222; padding: 15px; text-align: center; display: flex; justify-content: center; gap: 20px; border-radius: 4px; margin-top: 20px;">
+        <button id="btn-search-advanced" type="button" style="background-color: #4CAF50; border: none; color: white; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 16px; border-radius: 4px;">
+          Rechercher 🔍
+        </button>
+        
+        <button id="btn-clear-advanced" type="button" style="background-color: #607D8B; border: none; color: white; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 16px; border-radius: 4px;">
+          Réinitialiser Filtres 🔄
+        </button>
+
+        <button id="btn-reset-advanced" type="button" style="background-color: #f44336; border: none; color: white; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 16px; border-radius: 4px;">
+          Masquer Recherche Avancée ✘
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="advanced-results-container" class="hidden" style="margin: 20px auto; max-width: 1200px; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+    <h3 style="color: #fff; border-bottom: 2px solid #ff4a4a; padding-bottom: 8px; margin-bottom: 15px;">🔍 Résultats de la recherche</h3>
+    <div id="advanced-results-grid" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;"></div>
+  </div>
+
+  <style>
+    /* Toggle couverture défensive / offensive */
+    #coverage-section { margin: 30px auto; max-width: 1100px; padding: 0 16px; }
+    .coverage-toggle-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 0;
+      border-bottom: 2px solid #2a3a5e;
+    }
+    .coverage-tab {
+      padding: 10px 24px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      color: #888;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .coverage-tab:hover { color: #ccc; }
+    .coverage-tab.active-tab { color: #fff; border-bottom: 3px solid #e63946; }
+
+    /* Tableau offensif — reprend exactement les règles de #defense-table */
+    #offense-container { overflow-x: auto; }
+    #offense-section {
+      background: #f0f0f0;
+      padding: 20px 20px 40px 20px;
+      margin-top: 10px;
+    }
+    #offense-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 13px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+    }
+    #offense-table .col-type { width: 130px; }
+    #offense-table .col-stat { width: calc((100% - 130px) / 6); }
+    #offense-table thead th {
+      background: #4db8c8;
+      color: #fff;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      border-bottom: 2px solid #3aa0b0;
+      border-right: 1px solid #3aa0b0;
+      white-space: nowrap;
+    }
+    #offense-table thead th:last-child { border-right: none; }
+    #offense-table .col-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: normal;
+      color: rgba(255,255,255,0.85);
+      margin-top: 2px;
+    }
+    #offense-table tbody td {
+      padding: 7px 6px;
+      text-align: center;
+      vertical-align: middle;
+      border-bottom: 1px solid #e0e0e0;
+      border-right: 1px solid #e0e0e0;
+      font-size: 14px;
+    }
+    #offense-table tbody td:last-child { border-right: none; }
+    #offense-table tbody tr.def-row-even { background: #ffffff; }
+    #offense-table tbody tr.def-row-odd  { background: #f7f7f7; }
+    #offense-table tbody tr:hover { background: #e8f4f8 !important; }
+    #offense-table tbody td.td-type-full {
+      text-align: center;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-right: 1px solid #ddd !important;
+    }
+    #offense-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #555;
+    }
+  </style>
+
+  <div id="coverage-section">
+
+    <!-- Onglets cliquables -->
+    <div class="coverage-toggle-bar">
+      <span id="tab-defense" class="coverage-tab active-tab" onclick="showCoverageTab('defense')">
+        🛡️ Couverture défensive
+      </span>
+      <span id="tab-offense" class="coverage-tab" onclick="showCoverageTab('offense')">
+        ⚔️ Couverture offensive
+      </span>
+    </div>
+
+    <!-- Tableau défensif (affiché par défaut) -->
+    <div id="defense-section">
+      <div id="defense-container">
+        <table id="defense-table">
+          <thead>
+            <tr>
+              <th class="col-type">Type attaquant</th>
+              <th class="col-stat col-immunity">×0<br><span class="col-sub">Immunité</span></th>
+              <th class="col-stat col-good">×0.25<br><span class="col-sub">Résistance</span></th>
+              <th class="col-stat col-good">×0.5<br><span class="col-sub">Résistance</span></th>
+              <th class="col-stat col-neutral">×1<br><span class="col-sub">Normal</span></th>
+              <th class="col-stat col-bad">×2<br><span class="col-sub">Faiblesse</span></th>
+              <th class="col-stat col-bad">×4<br><span class="col-sub">Faiblesse</span></th>
+            </tr>
+          </thead>
+          <tbody id="defense-tbody"></tbody>
+        </table>
+        <div id="defense-legend">
+          <span class="legend-item danger">■ Danger : toute l'équipe est faible</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau offensif (caché par défaut) -->
+    <div id="offense-section" style="display:none">
+      <div id="offense-container">
+        <table id="offense-table">
+          <thead>
+            <tr>
+              <th class="col-type">Type défenseur</th>
+              <th class="col-stat col-immunity">×0<br><span class="col-sub">Immunisé</span></th>
+              <th class="col-stat col-good">×0.25<br><span class="col-sub">Résistance</span></th>
+              <th class="col-stat col-good">×0.5<br><span class="col-sub">Résistance</span></th>
+              <th class="col-stat col-neutral">×1<br><span class="col-sub">Normal</span></th>
+              <th class="col-stat col-bad">×2<br><span class="col-sub">Super efficace</span></th>
+            </tr>
+          </thead>
+          <tbody id="offense-tbody"></tbody>
+        </table>
+        <div id="offense-legend">
+          <span>Pokémon de l'équipe pouvant frapper ce type en STAB</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

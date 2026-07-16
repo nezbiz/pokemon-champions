@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculateur de Dégâts – Pokémon Champions</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="pokemon-list.js" defer></script>
+  <script src="move-translations.js" defer></script>
+  <script src="ability-translations.js" defer></script>
+  <script src="damage-calc.js" defer></script>
+
+  <style>
+    /* ── Grid principal ── */
+    .dc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      gap: 16px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+      align-items: start;
+    }
+
+    /* ── Panneaux ── */
+    .dc-panel {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+    .dc-panel-lbl {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #e63946;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .dc-center { background: #0f1e3a; }
+
+    /* ── Recherche avec dropdown ── */
+    .dc-sw { position: relative; margin-bottom: 10px; }
+    .dc-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0a1428;
+      color: #dde;
+      border: 1px solid #2a3a5e;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .dc-input:focus { border-color: #e63946; }
+    .dc-drop {
+      position: absolute;
+      top: 100%;
+      left: 0; right: 0;
+      background: #16213e;
+      border: 1px solid #2a3a5e;
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .dc-di {
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #dde;
+      cursor: pointer;
+    }
+    .dc-di:hover, .dc-di.dc-active { background: #1e3460; }
+
+    /* ── Info pokémon / attaque sélectionné ── */
+    .dc-info {
+      background: #0f1530;
+      border: 1px solid #1e2e50;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #cce;
+      line-height: 1.5;
+    }
+    .dc-ph-info { display: flex; align-items: center; gap: 10px; }
+    .dc-sprite { width: 56px; height: 56px; object-fit: contain; }
+    .dc-move-info { font-size: 13px; }
+
+    /* ── Lignes formulaire ── */
+    .dc-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .dc-lbl { color: #7a90b0; font-weight: bold; min-width: 76px; flex-shrink: 0; }
+    .dc-sel {
+      flex: 1;
+      background: #0a1428;
+      color: #cce;
+      border: 1px solid #2a3a5e;
+      border-radius: 5px;
+      padding: 3px 5px;
+      font-size: 11px;
+      outline: none;
+      cursor: pointer;
+    }
+    .dc-sel:focus { border-color: #e63946; }
+    .dc-slider { flex: 1; cursor: pointer; accent-color: #e63946; }
+    .dc-sv { font-size: 11px; color: #888; min-width: 34px; text-align: right; }
+
+    /* ── Tableau stats ── */
+    .dc-stats-hd {
+      display: grid;
+      grid-template-columns: 62px 32px 52px 52px 46px;
+      gap: 4px;
+      margin: 8px 0 3px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #1a2a4a;
+    }
+    .dc-sh { font-size: 10px; color: #556; text-align: center; font-weight: bold; }
+    .dc-sr {
+      display: grid;
+      grid-template-columns: 62px 32px 52px 52px 46px;
+      gap: 4px;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .dc-sl { font-size: 11px; font-weight: bold; color: #888; transition: color 0.2s; }
+    .dc-sb { font-size: 11px; color: #556; text-align: center; }
+    .dc-iv { opacity: 0.35; cursor: default; pointer-events: none; }
+    .dc-si {
+      background: #0a1428;
+      color: #cce;
+      border: 1px solid #2a3a5e;
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-size: 11px;
+      text-align: center;
+      width: 100%;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .dc-si:focus { border-color: #e63946; }
+    .dc-sc { font-size: 12px; font-weight: bold; text-align: right; color: #eee; }
+    .dc-ev-tot { font-size: 10px; color: #666; text-align: right; margin-top: 4px; }
+
+    /* ── Catégorie badge ── */
+    .dc-cat {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .cat-phys { background: #c03028; }
+    .cat-spec { background: #6890f0; }
+    .cat-stat { background: #888; }
+
+    /* ── Résultat ── */
+    .dc-result {
+      margin-top: 16px;
+      background: #0a1428;
+      border: 1px solid #1e2e50;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .dc-ph { color: #444; font-size: 12px; }
+    .dc-immune { color: #e63946; font-size: 22px; font-weight: bold; }
+    .dc-pct { font-size: 32px; font-weight: bold; color: #fff; line-height: 1.1; }
+    .dc-hp-txt { font-size: 13px; color: #888; margin: 4px 0 8px; }
+    .dc-eff { font-size: 12px; color: #ffc107; margin-bottom: 6px; font-weight: bold; }
+    .dc-hpbar { height: 12px; background: #111d35; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+    .dc-hpfill { height: 100%; border-radius: 6px; transition: width .4s ease; }
+    .dc-ko { font-size: 15px; font-weight: bold; padding: 6px 14px; border-radius: 8px; display: inline-block; }
+    .ko1  { background: #7b0000; color: #ff6b6b; }
+    .ko2  { background: #4a3000; color: #ffc107; }
+    .ko3  { background: #2a3800; color: #a5d86a; }
+    .kosur{ background: #0a2a1a; color: #4caf50; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .dc-grid { grid-template-columns: 1fr; }
+      .dc-center { order: -1; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🏆 Pokémon Champions - (By Nezzz)</h1>
+  </header>
+
+  <nav class="site-nav">
+    <a href="index.html">📋 Pokédex</a>
+    <a href="builder.html">🔧 Builder</a>
+    <a href="team.html">👥 Mon Équipe</a>
+    <a href="coverage.html">⚔️ Couverture</a>
+    <a href="damage-calc.html" class="active">💥 Calculateur</a>
+  </nav>
+
+  <div id="dc-root"></div>
+</body>
+</html>

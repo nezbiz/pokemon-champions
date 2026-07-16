@@ -1,0 +1,331 @@
+
+/* ============================================================
+   PANNEAU FILTRES AVANCÉS (AFP)
+   ============================================================ */
+
+#afp-panel {
+  margin: 0 20px 20px 20px;
+  background: #16213e;
+  border: 2px solid #e63946;
+  border-radius: 14px;
+  padding: 20px;
+  animation: afpFadeIn 0.25s ease;
+}
+
+@keyframes afpFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── En-tête du panneau ── */
+.afp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #0f3460;
+  padding-bottom: 12px;
+}
+
+.afp-header span {
+  font-size: 16px;
+  font-weight: bold;
+  color: #e63946;
+}
+
+#afp-close {
+  background: #333;
+  color: #eee;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+
+#afp-close:hover {
+  background: #e63946;
+  color: #fff;
+}
+
+/* ── Partie haute : Stats / Type / Talent ── */
+.afp-top {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.afp-section {
+  flex: 1;
+  min-width: 200px;
+  background: #0f3460;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.afp-section-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #f5c518;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── Grille stats ── */
+.afp-stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.afp-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.afp-stat-row label {
+  font-size: 12px;
+  color: #ccc;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.afp-op {
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 13px;
+  width: 48px;
+}
+
+.afp-val {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 13px;
+  width: 64px;
+}
+
+/* ── Type ── */
+.afp-type-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.afp-type-row label {
+  font-size: 12px;
+  color: #ccc;
+  width: 50px;
+  flex-shrink: 0;
+}
+
+.afp-type-row select {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 13px;
+}
+
+/* ── Talent ── */
+.afp-talent-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#afp-talent {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #111;
+  color: #666;
+  font-size: 13px;
+  cursor: not-allowed;
+  box-sizing: border-box;
+}
+
+.afp-soon {
+  font-size: 11px;
+  color: #f5c518;
+  text-align: center;
+}
+
+/* ── Partie basse : résistances ── */
+.afp-bottom {
+  background: #0f3460;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.afp-resist-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.afp-resist-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #16213e;
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.afp-resist-label {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: bold;
+  min-width: 60px;
+  text-align: center;
+}
+
+.afp-resist-select {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 11px;
+}
+
+/* ── Boutons d'action ── */
+.afp-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+#afp-reset {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid #555;
+  background: #333;
+  color: #eee;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#afp-reset:hover {
+  background: #555;
+}
+
+#afp-search {
+  padding: 8px 24px;
+  border-radius: 8px;
+  border: none;
+  background: #e63946;
+  color: #fff;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#afp-search:hover {
+  background: #c0392b;
+}
+
+/* ── Résultats ── */
+.afp-results {
+  margin-top: 4px;
+}
+
+.afp-results-count {
+  text-align: center;
+  font-size: 13px;
+  color: #aaa;
+  margin-bottom: 12px;
+}
+
+.afp-loading {
+  text-align: center;
+  color: #f5c518;
+  font-size: 14px;
+  padding: 16px;
+}
+
+.afp-empty {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  padding: 16px;
+}
+
+.afp-results-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.afp-result-card {
+  background: #0f3460;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  width: 110px;
+}
+
+.afp-result-card:hover {
+  border-color: #e63946;
+  background: #1a1a2e;
+}
+
+.afp-result-card img {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.afp-no-sprite {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #555;
+  margin: 0 auto;
+}
+
+.afp-result-name {
+  font-size: 11px;
+  font-weight: bold;
+  color: #eee;
+  margin: 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.afp-result-types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 4px;
+}
